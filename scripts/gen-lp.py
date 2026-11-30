@@ -415,10 +415,24 @@ def main():
                 if len(cand) < 3:
                     raise ValueError(f"only {len(cand)} points returned")
                 dupes = []
+                # Intra-batch duplicates: the LLM sometimes returns the same title
+                # three times in one response, which slipped past the check
+                # against pre-existing headings.
+                seen_batch = []
                 for c in cand:
-                    hit = too_similar(c.get("title", ""), covered_norm)
+                    t = c.get("title", "")
+                    hit = too_similar(t, covered_norm)
+                    if not hit:
+                        hit = too_similar(t, {norm_heading(x) for x in seen_batch})
                     if hit:
-                        dupes.append((c.get("title", ""), hit))
+                        dupes.append((t, hit))
+                    else:
+                        seen_batch.append(t)
+                if len({norm_heading(c.get("title", "")) for c in cand}) < 3:
+                    # Fewer than 3 distinct angles -> retry with feedback instead
+                    # of aborting the topic.
+                    titles = [c.get("title", "") for c in cand]
+                    dupes.append((titles[0], "batch had fewer than 3 distinct titles"))
                 if not dupes:
                     pts = cand
                     break
