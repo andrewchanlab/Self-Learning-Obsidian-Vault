@@ -10,7 +10,7 @@ created: 2026-12-14
 
 ## English
 
-A RADIUS Access-Accept is not a stream; it is one UDP datagram, and the protocol's Length field is two bytes, and RFC 2865 separately caps a packet at 4096 bytes. So the entire reply, including the 20-byte header, must fit within that limit, and in practice the usable payload is smaller once you account for the Message-Authenticator and any EAP-Message attributes. On a typical Ethernet path with a 1500-byte MTU, a RADIUS packet larger than about 1500 bytes will be fragmented at the IP layer, and fragmented UDP is exactly the kind of traffic that firewalls, NAT devices, and load balancers mishandle. The safe working budget is closer to 1400 bytes.
+A RADIUS Access-Accept is not a stream; it is one UDP datagram, and the protocol's Length field is two bytes, and RFC 2865 separately caps a packet at 4096 bytes. So the entire reply, including the 20-byte header, must fit within that limit, and in practice the usable payload is smaller once you account for the Message-Authenticator and any EAP-Message attributes. On a typical Ethernet path with a 1500-byte MTU, the maximum UDP payload is 1500 − 20 (IP header) − 8 (UDP header) = 1472 bytes, so a RADIUS datagram larger than about 1472 bytes will be fragmented at the IP layer, and fragmented UDP is exactly the kind of traffic that firewalls, NAT devices, and load balancers mishandle. The safe working budget is closer to 1400 bytes.
 
 Why does this matter? Because authorization replies can be large. A single Access-Accept may carry a VLAN tag, a Filter-Id, a Session-Timeout, an Idle-Timeout, a Class attribute, a Tunnel-Private-Group-Id, a set of vendor-specific bandwidth profiles, and a URL redirect for a guest portal. Each attribute adds a two-byte header plus its value. A policy author who strings together a dozen VSAs can easily push the reply past the MTU, and the failure mode is brutal: the switch may drop the reply, the server may log a send error, or the packet may fragment and be silently discarded by an intermediate firewall. The user simply cannot get on, and nothing in the logs says why.
 
@@ -22,7 +22,7 @@ Finally, remember that the Length field is authoritative: a receiver must trust 
 
 ## 中文
 
-RADIUS 的 Access-Accept 不是串流，而是一個 UDP 資料包，而協定的 Length 欄位只有兩個位元組，RFC 2865 另外亦明文把一個封包上限訂為 4096 位元組。所以整個回覆（含 20 位元組標頭）必須符合該上限，而實務上扣掉 Message-Authenticator 與任何 EAP-Message 屬性後，可用內容更小。在典型乙太網路路徑、MTU 為 1500 位元組的情況下，超過約 1500 位元組的 RADIUS 封包會在 IP 層被分段，而分段 UDP 正是防火牆、NAT 裝置與負載平衡器最容易處理錯誤的流量。安全的工作預算其實更接近 1400 位元組。
+RADIUS 的 Access-Accept 不是串流，而是一個 UDP 資料包，而協定的 Length 欄位只有兩個位元組，RFC 2865 另外亦明文把一個封包上限訂為 4096 位元組。所以整個回覆（含 20 位元組標頭）必須符合該上限，而實務上扣掉 Message-Authenticator 與任何 EAP-Message 屬性後，可用內容更小。在典型乙太網路路徑、MTU 為 1500 位元組的情況下，UDP 最大負載是 1500 − 20（IP 標頭）− 8（UDP 標頭）＝ 1472 位元組，所以超過約 1472 位元組的 RADIUS 資料包會在 IP 層被分段，而分段 UDP 正是防火牆、NAT 裝置與負載平衡器最容易處理錯誤的流量。安全的工作預算其實更接近 1400 位元組。
 
 為什麼這很重要？因為授權回覆可能很大。單一 Access-Accept 可能同時攜帶 VLAN 標記、Filter-Id、Session-Timeout、Idle-Timeout、Class 屬性、Tunnel-Private-Group-Id、一組廠商特定的頻寬設定檔，以及訪客入口的 URL 重導。每個屬性都加兩個位元組標頭再加其值。政策作者若串接十幾個 VSA，很容易把回覆推過 MTU，而失敗模式非常殘酷：交換器可能丟棄回覆、伺服器可能記錄傳送錯誤，或封包被分段後遭中間防火牆無聲丟棄。使用者就是連不上，而日誌裡什麼也沒說。
 

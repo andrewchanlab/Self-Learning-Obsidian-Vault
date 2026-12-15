@@ -14,7 +14,7 @@ When you call st.dataframe, you are not just rendering a grid — you are activa
 
 The download button deserves a closer look because it bypasses Python entirely. When the user clicks it, the browser serializes the dataframe it already holds into CSV text and saves it as a file. No rerun fires, no server round trip happens, and no Python code runs. This is why the file reflects what the user is currently viewing — including the column sort order they applied in the toolbar — rather than what your script originally passed. It is a genuinely useful behaviour, but it surprises people who expect the download to match the source dataframe exactly.
 
-The toolbar also exposes a subtle limitation: what you can do in the browser is not the same as what you can do in pandas. The search box does substring matching on visible cell text, not the query language you might want. Sorting is lexicographic on the rendered string, so a column of numbers formatted as currency may sort as text. Column visibility is toggled per session and resets on rerun in some versions. These are reasonable defaults for a dashboard, but they are not a substitute for an explicit filter UI when correctness matters.
+The toolbar also exposes a subtle limitation: what you can do in the browser is not the same as what you can do in pandas. The search box highlights matching cells by substring-matching the visible cell text, rather than offering the query language you might want. Sorting follows the rendered values, so a column of numbers formatted as currency may sort as text. Column visibility is toggled per session. These are reasonable defaults for a dashboard, but they are not a substitute for an explicit filter UI when correctness matters.
 
 For anything beyond the toolbar, you reach for st.column_config, which lets you control formatting, width, and even attach small controls like progress bars or link buttons to specific columns. This is where the dataframe stops being a passive table and becomes a lightweight interface. But every column_config you add is a rendering instruction that has to be serialized and sent, so a wide table with twenty configured columns is meaningfully heavier than a plain one. The toolbar is free; the configuration is not.
 
@@ -26,7 +26,7 @@ The practical takeaway is to treat st.dataframe as a spectrum. At one end, a pla
 
 下載按鈕值得仔細睇，因為佢完全繞過 Python。用戶一撳，瀏覽器就將佢手上已經有嘅 dataframe 序列化成 CSV 文字再存做檔案。冇重跑、冇伺服器往返、冇 Python 執行。所以個檔案反映嘅係用戶當前睇到嘅嘢——包括佢喺工具列套用嘅欄位排序——而唔係你 script 原本傳入嘅嘢。呢個行為真係好用，但會令啲人驚訝：佢哋以為下載嘅一定同源 dataframe 完全一致。
 
-工具列亦揭示一個微妙限制：喺瀏覽器做到嘅嘢，唔等於喺 pandas 做到嘅嘢。搜尋框對可見儲存格文字做子字串比對並標示相符位置，唔係你想要嘅查詢語言。排序係對渲染出嚟嘅字串做字典序，所以一欄格式化做貨幣嘅數字可能會當文字咁排。欄位顯示切換係逐個 session 計，某啲版本重跑後會重設。對儀表板嚟講呢啲係合理預設，但當正確性要緊嗰陣，佢哋唔能夠代替一個顯式嘅過濾介面。
+工具列亦揭示一個微妙限制：喺瀏覽器做到嘅嘢，唔等於喺 pandas 做到嘅嘢。搜尋框對可見儲存格文字做子字串比對並標示相符位置，唔係你想要嘅查詢語言。排序跟隨渲染出嚟嘅值，所以一欄格式化做貨幣嘅數字可能會當文字咁排。欄位顯示切換係逐個 session 計。對儀表板嚟講呢啲係合理預設，但當正確性要緊嗰陣，佢哋唔能夠代替一個顯式嘅過濾介面。
 
 想超出工具列，就要用 st.column_config，佢畀你控制格式、寬度，甚至可以喺特定欄位掛上進度條或者連結按鈕之類嘅小控制項。呢度就係 dataframe 由被動表格變成輕量介面嘅地方。但你加嘅每個 column_config 都係一個要序列化同傳送嘅渲染指令，所以一個設定咗二十欄嘅闊表，明顯比一個普通表重。工具列係免費嘅；設定唔係。
 

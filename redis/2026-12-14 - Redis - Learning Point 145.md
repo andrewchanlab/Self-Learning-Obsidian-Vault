@@ -18,7 +18,7 @@ A third layer is encoding thresholds. Small hashes, lists, sets, and sorted sets
 
 A fourth layer is fragmentation. When keys are deleted, jemalloc may not return pages to the operating system immediately, so used_memory (what Redis thinks it owns) and used_memory_rss (what the OS has given the process) can diverge. The ratio between them, visible in INFO memory as mem_fragmentation_ratio, tells you whether you are paying for memory you cannot use. An active defragmentation feature exists in modern Redis, but it costs CPU and should be enabled deliberately.
 
-The practical takeaway is to budget memory per key, not per value. A rough rule of thumb for small string keys is that the true cost is several times the payload. For large collections, measure with MEMORY USAGE (per key) and MEMORY STATS (per server) rather than extrapolating. There is no MEMORY SAMPLES command; the MEMORY container offers USAGE, DOCTOR, STATS, PURGE and MALLOC-STATS. And when you design keys, prefer fewer keys holding more fields (hashes) over many tiny keys when the access pattern allows, because the per-key overhead is often the dominant cost at scale.
+The practical takeaway is to budget memory per key, not per value. A rough rule of thumb for small string keys is that the true cost is several times the payload. For large collections, measure with MEMORY USAGE (per key) and MEMORY STATS (per server) rather than extrapolating. There is no MEMORY SAMPLES command; the MEMORY container's subcommands are USAGE, DOCTOR, STATS, PURGE, MALLOC-STATS and HELP. And when you design keys, prefer fewer keys holding more fields (hashes) over many tiny keys when the access pattern allows, because the per-key overhead is often the dominant cost at scale.
 
 ## 中文
 
@@ -30,7 +30,7 @@ The practical takeaway is to budget memory per key, not per value. A rough rule 
 
 第四層是記憶體碎裂。當鍵被刪除時，jemalloc 未必會立刻把頁面還給作業系統，因此 used_memory（Redis 認為自己擁有的）與 used_memory_rss（作業系統實際給該程序的）可能出現落差。兩者的比率可在 INFO memory 的 mem_fragmentation_ratio 看到，它告訴你是否在為用不到的記憶體付費。現代 Redis 有主動碎片整理功能，但會消耗 CPU，應刻意啟用。
 
-實務上的結論是：要按鍵、而不是按值來編列記憶體預算。對小型字串鍵，粗略經驗法則是真實成本是酬載的數倍。對大型集合，應以 MEMORY USAGE（逐個鍵）與 MEMORY STATS（整台伺服器）實測，而不是外推。MEMORY 容器並無 SAMPLES 這個子指令，它提供的是 USAGE、DOCTOR、STATS、PURGE 與 MALLOC-STATS。設計鍵時，若存取模式允許，寧可少數鍵承載多個欄位（hash），也不要許多極小的鍵，因為在規模化時，每個鍵的額外開銷往往才是主導成本。
+實務上的結論是：要按鍵、而不是按值來編列記憶體預算。對小型字串鍵，粗略經驗法則是真實成本是酬載的數倍。對大型集合，應以 MEMORY USAGE（逐個鍵）與 MEMORY STATS（整台伺服器）實測，而不是外推。MEMORY 容器並無 SAMPLES 這個子指令，它的子指令是 USAGE、DOCTOR、STATS、PURGE、MALLOC-STATS 與 HELP。設計鍵時，若存取模式允許，寧可少數鍵承載多個欄位（hash），也不要許多極小的鍵，因為在規模化時，每個鍵的額外開銷往往才是主導成本。
 
 ## Key Takeaway
 
